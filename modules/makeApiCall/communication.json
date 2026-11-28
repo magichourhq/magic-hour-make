@@ -18,6 +18,7 @@
   },
   "headers": {
     "{{...}}": "{{toCollection(parameters.headers, 'key', 'value')}}",
-    "Authorization": "Bearer {{connection.apiKey}}"
+    "Authorization": "Bearer {{connection.apiKey}}",
+    "X-MagicHour-Source": "make"
   }
 }
