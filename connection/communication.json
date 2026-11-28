@@ -2,7 +2,8 @@
   "url": "https://api.magichour.ai/v1/account",
   "method": "GET",
   "headers": {
-    "Authorization": "Bearer {{parameters.apiKey}}"
+    "Authorization": "Bearer {{parameters.apiKey}}",
+    "X-MagicHour-Source": "make"
   },
   "followRedirects": false,
   "followAllRedirects": false,
