@@ -1,5 +1,7 @@
 # Magic Hour for Make
 
+[Magic Hour is available in Make’s public integrations directory](https://www.make.com/integrations/magic-hour) as a Verified app maintained by Magic Hour. Users can add it directly in the scenario builder. An invitation link is not required.
+
 Module definitions for the Magic Hour custom app on [Make](https://www.make.com) (`magic-hour`, version 1, on `us2.make.com`). This repository is the source of truth: a deploy uploads these files to that app.
 
 Connection authorization, API errors, and log sanitization are inherited from the app Base. Keep the Base fixed to Magic Hour and redact the Authorization header. All module requests disable GET and non-GET redirects. Connection metadata identifies the authenticated account by email, falling back to its account ID when email is unavailable. Never put an API key in a source file.
@@ -42,12 +44,12 @@ The script is idempotent. It creates the API Key connection and any missing modu
 
 `yarn check` validates the JSON files, that `modules/`, `app.json` and `groups.json` list the same modules, and that the Base keeps the Magic Hour URL and redacts the Authorization header. It runs on every pull request, together with `deploy --dry-run`.
 
-## Review
+## Review future app changes
 
-These steps stay manual:
+The app is already publicly listed. Preserve the existing approved app and review thread instead of creating another submission. For a future release:
 
-1. In a native scenario, run every module once, including an API error and a Make an API call POST with an object body.
-2. In the Make UI, Request review. The app is already published through its invite link; review is what lists it for everyone.
+1. In a native scenario, run every changed module once, including an API error and a Make an API call POST with an object body where affected.
+2. Use the existing app’s Make review workflow for any required release review. A source PR or deployment does not establish approval of the changed version.
 
 ## Create and retrieve a generation
 
@@ -59,6 +61,10 @@ These steps stay manual:
 6. Read Credits charged from the final details response for the actual charge. Frame-based creation estimates can settle to the rendered frame count.
 
 Creation and status retrieval are separate so a wait timeout does not hide an accepted, chargeable job. Persist the returned ID before waiting, and resume that ID instead of submitting another generation.
+
+For an interrupted delivery, start a separate scenario at Get generation status using the saved ID. On completion, download the file bytes and upload them to the destination. Save its native file ID with the original generation ID before marking delivery complete. If storage fails, repeat this retrieval and delivery scenario; do not rerun the generation scenario. Use the same destination path with overwrite, or update the previously saved destination file ID, to avoid duplicate stored files.
+
+A create timeout without a returned generation ID is ambiguous. Do not assume an `Idempotency-Key` prevents duplicate paid requests or automatically retry that create. Reconcile the original submission first using the current [development and testing guidance](https://docs.magichour.ai/integration/development-and-testing). Stopping a local scenario does not cancel a remote generation.
 
 The public API has no project-list endpoint, so this version provides no global polling completion trigger. Signed webhooks are a separate workflow requiring registration and verified raw-body signatures.
 
