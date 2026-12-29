@@ -18,7 +18,7 @@ Each module directory holds `communication.json`, `expect.json` (mappable parame
 
 ## Deploy
 
-`scripts/deploy.mjs` needs Node 24 and no dependencies. It reads these environment variables:
+Use Node.js 24 from the repository root. Both scripts run without installing dependencies. The deploy script reads these environment variables.
 
 | Name               | Kind                | Example     |
 | ------------------ | ------------------- | ----------- |
@@ -29,18 +29,25 @@ Each module directory holds `communication.json`, `expect.json` (mappable parame
 
 The workflow in `.github/workflows/deploy.yml` runs on every push to `main` that changes a definition, and on manual dispatch. It skips with a notice until the secret and the three variables are set in the repository settings.
 
-To run it locally:
+Leave `MAKE_API_KEY` unset to preview the requests without contacting Make.
 
 ```sh
-MAKE_API_KEY=... MAKE_ZONE=us2.make.com MAKE_APP_NAME=magic-hour MAKE_APP_VERSION=1 yarn deploy
-yarn deploy --dry-run   # print the requests without calling Make
+node scripts/deploy.mjs --dry-run
+```
+
+With all four variables set, the dry run reads the app's connection and module names. It never writes changes.
+
+To update the app, set all four variables and run the deploy script.
+
+```sh
+node scripts/deploy.mjs
 ```
 
 The script is idempotent. It creates the API Key connection and any missing module, then uploads the Base, the connection Communication and Parameters, each module's Communication, Mappable parameters, and Interface, and the Groups. It also updates module labels, descriptions, and connection, and makes every module visible. Make applies uploads immediately to scenarios that use the app. A module's type and action are only set when the module is created.
 
 ## Check
 
-`yarn check` validates the JSON files, that `modules/`, `app.json` and `groups.json` list the same modules, and that the Base keeps the Magic Hour URL and redacts the Authorization header. It runs on every pull request, together with `deploy --dry-run`.
+`node scripts/check.mjs` validates the JSON files and checks that `modules/`, `app.json` and `groups.json` list the same modules. It also checks that the Base keeps the Magic Hour URL and redacts the Authorization header. Every pull request runs this check and the dry run.
 
 ## Review
 
